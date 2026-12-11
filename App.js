@@ -73,7 +73,7 @@ export default function App() {
     });
   };
 
-  const wsHook = "(function(){var OrigWS=window.WebSocket;window.WebSocket=function(u,p){var ws=p?new OrigWS(u,p):new OrigWS(u);ws.addEventListener('message',function(e){try{var d=String(e.data);var m=d.match(/[0-9]{1,6}\.[0-9]{2,6}/g);if(m&&m.length>0){for(var i=m.length-1;i>=0;i--){var v=parseFloat(m[i]);if(v>0.5&&v<100000){window.ReactNativeWebView.postMessage(String(v));break;}}}}catch(err){}});return ws;};window.WebSocket.prototype=OrigWS.prototype;})();true;";
+  const wsHook = "setInterval(function(){try{var t=document.body.innerText.split(/\\s+/);for(var i=0;i<t.length;i++){var v=parseFloat(t[i]);if(v>10&&v<100000&&t[i].indexOf('.')>-1){window.ReactNativeWebView.postMessage(String(v));break;}}}catch(e){}},1000);true;";
 
   const isUp = signal === "UP";
   const isDown = signal === "DOWN";
