@@ -11,7 +11,7 @@ export default function App() {
   const [ema9Val, setEma9Val] = useState(0);
   const [ema21Val, setEma21Val] = useState(0);
   const [timeframe, setTimeframe] = useState("1 Min");
-  const [statusMsg, setStatusMsg] = useState("WAITING FOR GURUTRADE7 FEED...");
+  const [statusMsg, setStatusMsg] = useState("CONNECTING GURUTRADE7...");
   const [showChart, setShowChart] = useState(true);
   const [logs, setLogs] = useState([]);
   const lastSignalRef = useRef("WAIT");
@@ -37,8 +37,8 @@ export default function App() {
   };
 
   const processLiveTick = (tick) => {
-    if (!tick || isNaN(tick) || tick <= 0.5) return;
-    setStatusMsg("GURUTRADE7 EXACT LIVE");
+    if (!tick || isNaN(tick) || tick <= 1) return;
+    setStatusMsg("GURUTRADE7 LIVE FEED");
     setCurrentPrice(tick);
 
     setPrices((prev) => {
@@ -73,7 +73,7 @@ export default function App() {
     });
   };
 
-  const wsHook = "setInterval(function(){try{var t=document.body.innerText.split(/\\s+/);for(var i=0;i<t.length;i++){var v=parseFloat(t[i]);if(v>10&&v<100000&&t[i].indexOf('.')>-1){window.ReactNativeWebView.postMessage(String(v));break;}}}catch(e){}},1000);true;";
+  const safeReader = "setInterval(function(){try{var t=document.body.innerText.split(/\\s+/);for(var i=0;i<t.length;i++){var v=parseFloat(t[i]);if(v>10&&v<100000&&t[i].indexOf('.')>-1){window.ReactNativeWebView.postMessage(String(v));break;}}}catch(e){}},1000);true;";
 
   const isUp = signal === "UP";
   const isDown = signal === "DOWN";
@@ -118,9 +118,14 @@ export default function App() {
           </View>
         </View>
 
-        <TouchableOpacity style={styles.chartToggleBtn} onPress={() => setShowChart(!showChart)}>
-          <Text style={styles.chartToggleText}>{showChart ? "HIDE CHART" : "SHOW GURUTRADE7 CHART"}</Text>
-        </TouchableOpacity>
+        <View style={{ flexDirection: "row", width: "100%", marginBottom: 12 }}>
+          <TouchableOpacity style={[styles.chartToggleBtn, { flex: 1, marginRight: 6 }]} onPress={() => setShowChart(!showChart)}>
+            <Text style={styles.chartToggleText}>{showChart ? "HIDE CHART" : "SHOW CHART"}</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={[styles.chartToggleBtn, { width: 100 }]} onPress={() => webviewRef.current && webviewRef.current.reload()}>
+            <Text style={styles.chartToggleText}>RELOAD</Text>
+          </TouchableOpacity>
+        </View>
 
         <View style={showChart ? styles.webviewVisible : styles.webviewHidden}>
           <WebView
@@ -128,13 +133,16 @@ export default function App() {
             source={{ uri: "https://gurutrade7.com/trade" }}
             javaScriptEnabled={true}
             domStorageEnabled={true}
+            sharedCookiesEnabled={true}
+            thirdPartyCookiesEnabled={true}
+            mixedContentMode="always"
             nestedScrollEnabled={true}
-            injectedJavaScriptBeforeContentLoaded={wsHook}
+            injectedJavaScript={safeReader}
             onMessage={(event) => {
               const val = parseFloat(event.nativeEvent.data);
               processLiveTick(val);
             }}
-            userAgent="Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36"
+            userAgent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
           />
         </View>
 
@@ -177,7 +185,7 @@ const styles = StyleSheet.create({
   indCard: { flex: 1, backgroundColor: "#111827", padding: 12, borderRadius: 12, marginHorizontal: 4, alignItems: "center", borderWidth: 1, borderColor: "#1f2937" },
   indTitle: { color: "#9ca3af", fontSize: 12, fontWeight: "600" },
   indVal: { fontSize: 15, fontWeight: "bold", marginTop: 4 },
-  chartToggleBtn: { backgroundColor: "#1e293b", paddingVertical: 12, borderRadius: 10, width: "100%", alignItems: "center", marginBottom: 12, borderWidth: 1, borderColor: "#334155" },
+  chartToggleBtn: { backgroundColor: "#1e293b", paddingVertical: 12, borderRadius: 10, alignItems: "center", borderWidth: 1, borderColor: "#334155" },
   chartToggleText: { color: "#f59e0b", fontSize: 13, fontWeight: "bold" },
   webviewVisible: { width: "100%", height: 480, marginBottom: 14, borderRadius: 12, overflow: "hidden" },
   webviewHidden: { width: 1, height: 1, opacity: 0 },
