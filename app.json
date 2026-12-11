@@ -1,0 +1,11 @@
+{
+  "expo": {
+    "name": "GuruTrade7 Signal",
+    "slug": "guru-trade7-signal",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "android": {
+      "package": "com.yash.gurutrade7signal"
+    }
+  }
+}
